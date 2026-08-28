@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinvoice — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#6c45e8;
+  --purple2:#8055ef;
+  --deep:#17152f;
+  --text:#18182b;
+  --muted:#777b8e;
+  --border:#e5e3ed;
+  --bg:#f7f7fb;
+  --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;font-family:Inter,Arial,sans-serif;color:var(--text);
+  background:
+    radial-gradient(circle at 10% 15%,rgba(108,69,232,.16),transparent 27%),
+    radial-gradient(circle at 90% 85%,rgba(174,92,255,.13),transparent 28%),
+    linear-gradient(135deg,#fafaff,#f1efff 55%,#fbfbff);
+  overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.cursor-glow{
+  position:fixed;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(108,69,232,.13),transparent 68%);
+  pointer-events:none;transform:translate(-50%,-50%);z-index:0;
+}
+.orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(2px)}
+.orb1{width:280px;height:280px;left:-120px;top:50%;background:rgba(119,82,238,.12);animation:orbFloat 7s ease-in-out infinite}
+.orb2{width:220px;height:220px;right:-80px;top:15%;background:rgba(188,103,255,.11);animation:orbFloat 6s 1s ease-in-out infinite}
+.container{width:min(1120px,calc(100% - 40px));margin:auto;position:relative;z-index:2}
+
+nav{
+  height:86px;display:flex;align-items:center;justify-content:space-between;
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800;letter-spacing:-.8px}.logo img{display:block;width:152px;height:36px;object-fit:contain;object-position:left center}
+.logo-mark{width:31px;height:31px;position:relative;display:grid;place-items:center}
+.logo-mark:before,.logo-mark:after{
+  content:"";position:absolute;width:17px;height:24px;border:4px solid var(--purple);
+  border-top:0;transform:skewY(-22deg) rotate(18deg);border-radius:3px;
+}
+.logo-mark:before{left:1px;top:2px}.logo-mark:after{left:10px;top:2px;border-color:#8a63f4}
+.logo strong{color:#19192d}.logo em{font-style:normal;color:var(--purple)}
+.back{font-size:12px;color:#64687a;font-weight:600;transition:.25s}
+.back:hover{color:var(--purple);transform:translateX(-3px)}
+
+.page{
+  min-height:calc(100vh - 86px);display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;gap:75px;padding:30px 0 80px;
+}
+.left h1{font-size:52px;line-height:1.06;letter-spacing:-2.8px;margin:16px 0}
+.left h1 span{color:var(--purple)}
+.left p{font-size:14px;color:var(--muted);line-height:1.8;max-width:450px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:30px;
+  background:#fff;border:1px solid #e9e5f7;color:#6b53ce;font-size:10px;font-weight:700;
+  box-shadow:0 8px 25px rgba(45,30,110,.05)
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--purple);box-shadow:0 0 0 5px #eee9ff}
+
+.benefits{margin-top:30px;display:grid;gap:15px}
+.benefit{display:flex;gap:12px;align-items:center}
+.bicon{width:36px;height:36px;border-radius:10px;background:#eeeaff;color:var(--purple);display:grid;place-items:center;font-size:14px;font-weight:700}
+.benefit b{display:block;font-size:11px;margin-bottom:3px}.benefit span{font-size:9px;color:#85899a}
+
+.login-card{
+  background:rgba(255,255,255,.96);border:1px solid #e6e4ee;border-radius:20px;
+  padding:38px;box-shadow:0 28px 70px rgba(38,29,91,.13);
+  animation:cardFloat 5s ease-in-out infinite;position:relative;overflow:hidden;
+}
+.login-card:before{
+  content:"";position:absolute;width:160px;height:160px;border-radius:50%;
+  background:#eee9ff;right:-90px;top:-90px;
+}
+.card-head{position:relative;z-index:1;margin-bottom:27px}
+.card-head h2{font-size:25px;letter-spacing:-.8px;margin-bottom:7px}.card-head p{font-size:11px;color:var(--muted)}
+.field{margin-bottom:18px;position:relative}
+label{display:block;font-size:10px;font-weight:700;color:#484b5f;margin-bottom:8px}
+.input-wrap{position:relative}
+input{
+  width:100%;height:48px;border:1px solid var(--border);border-radius:9px;
+  background:#fbfbfd;padding:0 43px 0 14px;font-size:12px;color:var(--text);
+  outline:none;transition:.25s;
+}
+input:focus{border-color:#9a80ed;background:#fff;box-shadow:0 0 0 4px rgba(108,69,232,.08)}
+.input-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px;color:#9699aa}
+.toggle-pass{cursor:pointer}
+.row{display:flex;align-items:center;justify-content:space-between;margin:3px 0 22px}
+.remember{display:flex;align-items:center;gap:7px;font-size:10px;color:#707487}
+.remember input{width:14px;height:14px;accent-color:var(--purple);padding:0}
+.forgot{font-size:10px;color:var(--purple);font-weight:700}
+.login-btn{
+  width:100%;height:48px;border-radius:9px;background:linear-gradient(135deg,var(--purple),#8052ef);
+  color:#fff;font-size:12px;font-weight:800;box-shadow:0 12px 25px rgba(108,69,232,.23);
+  transition:.25s;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(108,69,232,.31)}
+.divider{display:flex;align-items:center;gap:10px;margin:23px 0;color:#a0a3b1;font-size:9px}
+.divider:before,.divider:after{content:"";height:1px;background:#eceaf1;flex:1}
+.google-logo{
+  width:18px;
+  height:18px;
+  flex:0 0 18px;
+}
+.google{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+
+  width:100%;height:45px;border:1px solid var(--border);border-radius:9px;background:#fff;
+  font-size:11px;font-weight:700;color:#45485a;transition:.25s;
+}
+.google:hover{background:#f8f7fc;transform:translateY(-1px)}
+.signup{text-align:center;font-size:10px;color:#858898;margin-top:21px}
+.signup a{color:var(--purple);font-weight:800}
+.message{
+  display:none;margin:-5px 0 17px;padding:10px 12px;border-radius:8px;
+  background:#fff0f0;color:#d94b4b;font-size:10px;
+}
+.success{background:#eaf9f1;color:#248d62}
+
+.mini-dashboard{
+  position:absolute;right:-100px;bottom:-60px;width:250px;background:#fff;border:1px solid #e9e6f0;
+  border-radius:13px;padding:13px;box-shadow:0 18px 40px rgba(40,30,90,.13);
+  transform:rotate(5deg);animation:miniFloat 5s ease-in-out infinite;
+}
+.mini-head{display:flex;justify-content:space-between;font-size:8px;font-weight:800}.mini-head span{color:var(--purple)}
+.mini-chart{height:65px;margin:11px 0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 20px,#f0eef5 21px)}
+.mini-lines div{height:6px;background:#f1eff7;border-radius:4px;margin:6px 0}
+.mini-lines div:nth-child(1){width:80%}.mini-lines div:nth-child(2){width:55%}.mini-lines div:nth-child(3){width:70%}
+
+.toast{
+  position:fixed;right:25px;bottom:25px;background:#fff;border:1px solid #e5e2ed;
+  box-shadow:0 15px 35px rgba(30,25,70,.15);padding:13px 17px;border-radius:10px;
+  font-size:10px;font-weight:700;transform:translateY(80px);opacity:0;transition:.3s;z-index:20;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes miniFloat{0%,100%{transform:translate(0,0) rotate(5deg)}50%{transform:translate(-8px,-12px) rotate(3deg)}}
+@keyframes orbFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(22px,-25px)}}
+
+@media(max-width:850px){
+  .page{grid-template-columns:1fr;gap:35px;padding:25px 0 60px}.left{text-align:center}.left p{margin:auto}.benefits{text-align:left;max-width:400px;margin:28px auto 0}
+}
+@media(max-width:520px){
+  .container{width:min(100% - 28px,1120px)}nav{height:72px}.back{font-size:11px}
+  .left h1{font-size:39px;letter-spacing:-2px}.left p{font-size:12px}
+  .login-card{padding:25px 20px;border-radius:16px}.mini-dashboard{display:none}
+}
+</style>
+</head>
+<body>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="orb orb1"></div><div class="orb orb2"></div>
+
+<div class="container">
+<nav>
+  <a class="logo" href="index.html"><img src="vinvoice-logo.svg" alt="Vinvoice"></a>
+  <a class="back" href="index.html">← Back to Home</a>
+</nav>
+
+<main class="page">
+  <section class="left">
+    <div class="kicker"><span class="dot"></span> Welcome back</div>
+    <h1>Manage your invoices.<br><span>Simply.</span></h1>
+    <p>Sign in to create professional invoices, manage customers, track payments and keep your business billing organized.</p>
+
+    <div class="benefits">
+      <div class="benefit"><div class="bicon">✓</div><div><b>Professional invoices</b><span>Create polished GST-ready invoices in minutes.</span></div></div>
+      <div class="benefit"><div class="bicon">₹</div><div><b>Track your payments</b><span>Know what is paid, pending or overdue.</span></div></div>
+      <div class="benefit"><div class="bicon">↗</div><div><b>Ready when you are</b><span>Access your billing workspace from any device.</span></div></div>
+    </div>
+  </section>
+
+  <section class="login-card">
+    <div class="card-head">
+      <h2>Log in to Vinvoice</h2>
+      <p>Enter your details to access your account.</p>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">EMAIL ADDRESS</label>
+        <div class="input-wrap">
+          <input id="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+          <span class="input-icon">✉</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">PASSWORD</label>
+        <div class="input-wrap">
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required minlength="6">
+          <span class="input-icon toggle-pass" id="togglePass">◉</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="remember"><input type="checkbox" id="remember"> Remember me</label>
+        <a class="forgot" href="#" onclick="forgotPassword(event)">Forgot password?</a>
+      </div>
+
+      <button class="login-btn" type="submit">Log In →</button>
+    </form>
+
+    <div class="divider">OR CONTINUE WITH</div>
+    <button class="google" onclick="googleLogin()">
+  <svg class="google-logo" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.27-2.09 3.57-5.17 3.57-8.64z"/>
+    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.14-4.06 1.14-3.13 0-5.79-2.12-6.74-4.97H1.26v3.09A12 12 0 0 0 12 24z"/>
+    <path fill="#FBBC05" d="M5.26 14.26A7.2 7.2 0 0 1 4.88 12c0-.79.14-1.56.38-2.26V6.65H1.26A12 12 0 0 0 0 12c0 1.93.46 3.76 1.26 5.35l4-3.09z"/>
+    <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.81l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.26 6.65l4 3.09C6.21 6.89 8.87 4.77 12 4.77z"/>
+  </svg>
+  <span>Continue with Google</span>
+</button>
+    <div class="signup">Don't have an account? <a href="#" onclick="createAccount(event)">Create one</a></div>
+
+    <div class="mini-dashboard">
+      <div class="mini-head"><span>Vinvoice</span><b>Overview</b></div>
+      <div class="mini-chart">
+        <svg viewBox="0 0 220 65" width="100%" height="100%" preserveAspectRatio="none">
+          <path d="M0 53 C30 45 45 49 68 30 S104 42 128 25 S158 31 177 15 S200 23 220 8" fill="none" stroke="#7655e9" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="mini-lines"><div></div><div></div><div></div></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const glow=document.getElementById('cursorGlow');
+let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+function moveGlow(){cx+=(mx-cx)*.1;cy+=(my-cy)*.1;glow.style.left=cx+'px';glow.style.top=cy+'px';requestAnimationFrame(moveGlow)}
+moveGlow();
+
+document.getElementById('togglePass').addEventListener('click',()=>{
+  const p=document.getElementById('password');
+  p.type=p.type==='password'?'text':'password';
+});
+
+function showToast(text){
+  const t=document.getElementById('toast');t.textContent=text;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function showMessage(text,success=false){
+  const m=document.getElementById('message');m.textContent=text;m.className='message '+(success?'success':'');m.style.display='block';
+}
+document.getElementById('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||!email.includes('@')){showMessage('Please enter a valid email address.');return}
+  if(password.length<6){showMessage('Password must contain at least 6 characters.');return}
+
+  // Temporary demo authentication (frontend only)
+  const DEMO_EMAIL = 'my@vinvoice.com';
+  const DEMO_PASSWORD = '676767';
+
+  if(email !== DEMO_EMAIL || password !== DEMO_PASSWORD){
+    showMessage('Incorrect email or password. Please try again.');
+    return;
+  }
+
+  showMessage('Login successful. Opening your invoice workspace...',true);
+  setTimeout(()=>{window.location.href='preview.html'},900);
+});
+function googleLogin(){showToast('Google sign-in will be connected when backend authentication is added.')}
+function forgotPassword(e){e.preventDefault();showToast('Password reset will be available with authentication.')}
+function createAccount(e){e.preventDefault();showToast('Registration page can be connected next.')}
+</script>
+</body>
+</html>

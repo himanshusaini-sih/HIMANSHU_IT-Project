@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" role="img" aria-labelledby="title desc">
+  <title id="title">Vinvoice</title>
+  <desc id="desc">Vinvoice logo for dark backgrounds</desc>
+  <g fill="none" stroke="#8b68ff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M18 8 8 62h15L34 8"/>
+    <path d="M45 8 35 62h15L61 8"/>
+    <path d="M72 8 62 62h15L88 8"/>
+  </g>
+  <text x="100" y="51" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="-2"><tspan fill="#ffffff">V</tspan><tspan fill="#8b68ff">invoice</tspan></text>
+</svg>

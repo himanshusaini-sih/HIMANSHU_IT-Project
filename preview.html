@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinvoice — Create Invoice</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --primary:#6d4aff;
+  --primary-dark:#5637d9;
+  --sidebar:#17152f;
+  --sidebar-2:#211d42;
+  --bg:#f5f6fb;
+  --card:#fff;
+  --text:#17172a;
+  --muted:#85869a;
+  --border:#e6e7ef;
+  --success:#20a66a;
+  --warning:#e79a2e;
+  --danger:#e25252;
+  --shadow:0 8px 28px rgba(28,24,64,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:linear-gradient(180deg,#17152f,#211d42);color:#fff;padding:25px 16px;display:flex;flex-direction:column;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;padding:5px 12px 32px}
+.brand-logo{display:block;width:152px;height:34px;object-fit:contain;object-position:left center;background:transparent}
+.brand-mark{color:#8c6dff;font-size:27px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav a{color:#c9c7d8;text-decoration:none;padding:12px 13px;border-radius:9px;display:flex;align-items:center;gap:12px;font-size:14px;transition:.2s}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.active{background:linear-gradient(90deg,#6543e9,#7554ef);color:#fff;box-shadow:0 7px 18px rgba(104,72,236,.25)}
+.icon{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.upgrade{margin-top:auto;background:linear-gradient(145deg,#302762,#3d2c7a);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:17px;text-align:center}
+.upgrade .rocket{font-size:38px;margin-bottom:5px}
+.upgrade p{font-size:12px;color:#ddd9ee;line-height:1.45;margin:5px 0 13px}
+.upgrade button{background:#fff;color:#6847df;border:0;border-radius:7px;padding:9px 18px;font-weight:700;font-size:12px}
+.profile{margin-top:16px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px;display:flex;align-items:center;gap:10px}
+.avatar{width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#b7a4ff,#6e4bff);display:grid;place-items:center;font-weight:800;font-size:13px}
+.profile strong{font-size:12px;display:block}.profile small{font-size:10px;color:#aaa7bd}
+.logout{margin-top:10px;color:#c8c5d7;text-decoration:none;font-size:13px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+
+.main{margin-left:245px;width:calc(100% - 245px);min-width:0}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:28px;padding:0 36px;position:sticky;top:0;z-index:20}
+.greeting{font-size:17px;font-weight:750;white-space:nowrap}
+.search{height:41px;max-width:370px;flex:1;margin-left:auto;position:relative}
+.search input{width:100%;height:100%;border:1px solid #dddde6;border-radius:8px;padding:0 43px 0 15px;outline:none;color:var(--text)}
+.search input:focus{border-color:#a28eff;box-shadow:0 0 0 3px rgba(109,74,255,.08)}
+.search .search-icon{position:absolute;right:13px;top:11px;color:#9899aa}
+.top-actions{display:flex;align-items:center;gap:21px}
+.top-icon{color:#3e3d4d;position:relative}
+.badge-dot{position:absolute;right:-4px;top:-5px;background:#ef4d45;color:#fff;width:15px;height:15px;border-radius:50%;font-size:9px;display:grid;place-items:center;border:2px solid #fff}
+.primary-btn{background:var(--primary);color:#fff;border:0;border-radius:7px;padding:11px 17px;font-weight:700;font-size:13px;box-shadow:0 6px 15px rgba(109,74,255,.2);transition:.2s}
+.primary-btn:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.user-circle{width:37px;height:37px;border-radius:50%;background:linear-gradient(135deg,#f4c18b,#7555e9);display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+
+.content{padding:35px 28px 50px}
+.page-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.page-heading h1{margin:0;font-size:25px;letter-spacing:-.4px}
+.page-heading .sub{font-size:12px;color:var(--muted);margin-top:5px}
+.invoice-link{color:var(--primary);font-size:13px;text-decoration:none;font-weight:650}
+
+.workspace{display:grid;grid-template-columns:minmax(480px,1fr) minmax(470px,1fr);gap:25px;align-items:start}
+.form-column{min-width:0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:17px}
+.promo{height:106px;padding:0;overflow:hidden;background:linear-gradient(105deg,#7548ed,#6231d0);border:0;color:#fff;position:relative;display:flex;align-items:center}
+.promo:after{content:"✦  ✧  ✦";position:absolute;right:18px;top:12px;font-size:21px;letter-spacing:12px;opacity:.65}
+.promo-copy{padding-left:28px;z-index:1}.promo-copy h2{font-size:21px;margin:0 0 9px}.promo-copy p{font-size:11px;margin:0;opacity:.9}
+.promo-art{position:absolute;right:34px;bottom:-11px;font-size:65px;filter:drop-shadow(0 10px 7px rgba(0,0,0,.2))}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.section-title h2{font-size:15px;margin:0;display:flex;align-items:center;gap:9px}
+.section-title .info{color:#8d8ea0;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:11px;font-weight:700;color:#454456;margin:0 0 7px}
+.req{color:#e14e55}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:7px;background:#fff;color:#303044;outline:none;transition:.2s}
+input,select{height:40px;padding:0 11px;font-size:12px}
+textarea{min-height:76px;resize:vertical;padding:10px 11px;font-size:12px}
+input:focus,select:focus,textarea:focus{border-color:#a38ef5;box-shadow:0 0 0 3px rgba(109,74,255,.07)}
+.logo-drop{border:1.5px dashed #c8c4e9;background:#faf9ff;border-radius:9px;padding:19px;text-align:center;color:#77758b;cursor:pointer;display:block;transition:.2s}
+.logo-drop:hover,.logo-drop.dragover{border-color:var(--primary);background:#f4f1ff;transform:translateY(-1px)}
+.logo-drop:focus-within{box-shadow:0 0 0 3px rgba(109,74,255,.08)}
+.logo-drop .upload-icon{font-size:25px;color:var(--primary);display:block;margin-bottom:6px}
+.logo-drop p{margin:0;font-size:11px}.logo-drop small{font-size:10px;color:#aaa8bb}
+.logo-preview{display:none;max-height:55px;max-width:180px;margin:0 auto 7px;object-fit:contain}
+.logo-file-name{display:none;font-size:10px;color:#77758b;margin-top:5px}
+.checkbox{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:#6b6b7c}.checkbox input{width:14px;height:14px}
+.client-row{display:flex;gap:10px;align-items:end}.client-row .field{flex:1}.client-row button{height:40px;white-space:nowrap}
+.items-wrap{overflow-x:auto}
+.items-table{width:100%;border-collapse:separate;border-spacing:0;min-width:580px}
+.items-table th{font-size:10px;color:#77788b;font-weight:700;text-align:left;padding:0 7px 9px}
+.items-table td{padding:6px 5px}.items-table td input{height:37px}.items-table td:last-child{width:32px}
+.remove-btn{border:0;background:#fff0f0;color:var(--danger);width:30px;height:30px;border-radius:6px;font-size:16px}
+.remove-btn:hover{background:#ffe0e0}
+.add-item{margin-top:10px;background:#f5f2ff;border:1px dashed #aa98f4;color:var(--primary);border-radius:7px;padding:9px 13px;font-size:11px;font-weight:750}
+.summary-box{background:#faf9ff;border:1px solid #ebe8fb;border-radius:9px;padding:14px}
+.summary-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;color:#666679}.summary-row strong{color:#303043}
+.total-row{border-top:1px solid #ddd9f0;margin-top:7px;padding-top:12px!important;font-size:15px!important;color:#4225b6!important}.total-row strong{color:#5a37d1!important;font-size:17px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:3px}
+.btn-secondary{background:#fff;border:1px solid #d9d8e3;color:#57566b;border-radius:7px;padding:11px 16px;font-weight:650;font-size:12px}
+.btn-secondary:hover{background:#f8f8fb}
+.btn-primary-outline{background:#fff;border:1px solid #a993fa;color:var(--primary);border-radius:7px;padding:11px 16px;font-weight:700;font-size:12px}
+
+.preview-column{position:sticky;top:98px}
+.preview-shell{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow);padding:19px}
+.preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.preview-head h2{font-size:16px;margin:0}.preview-tools{display:flex;gap:13px;color:#444354}.preview-tools button{border:0;background:none;color:inherit;padding:2px}.preview-paper{background:#fff;border:1px solid #ececf2;border-radius:8px;padding:29px;box-shadow:0 2px 15px rgba(25,22,52,.04);min-height:680px}
+.inv-top{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #e8e8ee;padding-bottom:18px}
+.company-brand{display:flex;gap:9px;align-items:flex-start}.brand-lightning{font-size:23px;color:var(--primary);line-height:1}.company-brand h3{margin:0;font-size:17px;color:#5940c6}
+.invoice-logo{display:none;width:145px;max-height:48px;object-fit:contain;object-position:left center;margin-bottom:6px}.company-address{font-size:10px;line-height:1.65;color:#5f6070;margin-top:8px}
+.invoice-label{text-align:right}.invoice-label h1{font-size:27px;margin:0 0 9px;color:#5735ce;letter-spacing:1px}.invoice-meta{font-size:10px;line-height:1.9;color:#666}.invoice-meta b{color:#282839}
+.status{display:inline-block;padding:3px 8px;border-radius:20px;font-size:9px;font-weight:750}.paid{background:#dcf6e9;color:#168552}.pending{background:#fff0d6;color:#b46a00}.overdue{background:#ffe1e1;color:#b83333}
+.bill-row{display:flex;justify-content:space-between;gap:20px;padding:18px 0}
+.bill-to h4{margin:0 0 7px;color:#6242cf;font-size:12px}.bill-to p{margin:2px 0;font-size:10px;color:#575869;line-height:1.5}
+.amount-card{background:linear-gradient(100deg,#6541d6,#7d54e7);color:#fff;border-radius:6px;min-width:190px;padding:13px 17px;text-align:center;align-self:center}.amount-card small{font-size:10px;opacity:.9}.amount-card strong{font-size:21px;display:block;margin-top:5px}
+.preview-table{width:100%;border-collapse:collapse;font-size:10px}.preview-table th{background:#6942d7;color:#fff;padding:8px 7px;text-align:left;font-size:9px}.preview-table td{padding:9px 7px;border-bottom:1px solid #ececf2;color:#383849}.preview-table tbody tr:nth-child(even){background:#faf9fd}.preview-table td:not(:first-child),.preview-table th:not(:first-child){text-align:right}
+.preview-summary{margin:15px 0 0 auto;width:220px;font-size:10px}.preview-summary div{display:flex;justify-content:space-between;padding:4px 0;color:#6b6b79}.preview-summary .grand{border-top:1px solid #dddde5;margin-top:5px;padding-top:8px;font-weight:800;color:#5330c4;font-size:13px}
+.notes{border-top:1px solid #e9e9ef;margin-top:17px;padding-top:13px;font-size:10px;color:#5e5e70;line-height:1.5}.notes strong{display:block;color:#333344;margin-bottom:4px}
+.preview-footer{text-align:right;font-size:10px;color:#59596b;margin-top:20px;font-weight:650}
+.preview-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+
+.toast{position:fixed;right:24px;bottom:24px;background:#222136;color:#fff;padding:12px 16px;border-radius:8px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.2);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s;z-index:100}.toast.show{opacity:1;transform:translateY(0)}
+.sidebar-close{display:none;position:absolute;right:14px;top:14px;width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:25px;line-height:1;cursor:pointer;transition:.2s;z-index:2}.sidebar-close:hover{background:rgba(255,255,255,.18);transform:rotate(90deg)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(10,8,30,.42);backdrop-filter:blur(2px);z-index:25}
+.mobile-toggle{display:none;background:none;border:0;color:#333;padding:5px}
+@media(max-width:1150px){.workspace{grid-template-columns:1fr}.preview-column{position:relative;top:auto}.preview-paper{min-height:0}.topbar{padding:0 22px}.content{padding:28px 20px}}
+@media(max-width:800px){
+ .sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}
+ .sidebar.open + .sidebar-overlay{display:block}
+ .sidebar-close{display:block}
+ .main{margin-left:0;width:100%}.mobile-toggle{display:block}
+ .topbar{height:66px;padding:0 15px;gap:10px}.greeting{font-size:14px}.search{display:none}.top-actions{margin-left:auto;gap:12px}.top-actions .primary-btn{display:none}
+ .content{padding:23px 14px}.page-heading h1{font-size:22px}.workspace{grid-template-columns:1fr}.card{padding:16px}.grid2,.grid3{grid-template-columns:1fr}.client-row{display:block}.client-row button{margin-top:3px;width:100%}
+ .preview-paper{padding:20px}.inv-top{flex-direction:column}.invoice-label{text-align:left}.bill-row{flex-direction:column}.amount-card{width:100%}.preview-summary{width:100%}
+ .promo{height:95px}.promo-art{right:12px;font-size:48px}.promo-copy{padding-left:19px}.promo-copy h2{font-size:18px}
+}
+@media(max-width:430px){.profile{display:none}.upgrade{display:none}.preview-shell{padding:12px}.preview-paper{padding:14px}.page-heading .invoice-link{display:none}}
+@media print{
+ body{background:#fff}.sidebar,.topbar,.content>.page-heading,.form-column,.preview-head,.preview-actions{display:none!important}.main{margin:0;width:100%}.content{padding:0}.workspace{display:block}.preview-column{position:static}.preview-shell{box-shadow:none;border:0;padding:0}.preview-paper{border:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close navigation">×</button>
+  <div class="brand"><img class="brand-logo" src="data:image/png;base64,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" alt="Vinvoice"></div>
+  <nav class="nav">
+    <a href="dashboard.html"><span class="icon">⌂</span> Dashboard</a>
+    <a href="preview.html" class="active"><span class="icon">▣</span> Create Invoice</a>
+    <a href=""><span class="icon">♙</span> Customers</a>
+    <a href="#"><span class="icon">▤</span> Invoices</a>
+    <a href="#"><span class="icon">◔</span> Reports</a>
+    <a href="#"><span class="icon">⚙</span> Settings</a>
+  </nav>
+  <div class="upgrade">
+    <div class="rocket">🚀</div>
+    <p>Unlock more features and manage your business smarter.</p>
+    <button onclick="toast('Upgrade plans coming soon')">Upgrade Now</button>
+  </div>
+  <div class="profile"><div class="avatar">HS</div><div><strong>Himanshu Saini</strong><small>Business Owner</small></div></div>
+  <a class="logout" href="#" onclick="toast('Logged out demo');return false;"><span>↪</span> Logout</a>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<main class="main">
+<header class="topbar">
+  <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+  <div class="greeting">Hi Himanshu 👋</div>
+  <div class="search"><input id="globalSearch" placeholder="Search invoice..."><span class="search-icon">⌕</span></div>
+  <div class="top-actions">
+    <button class="primary-btn" onclick="document.getElementById('invoiceNo').focus()">＋ Create Invoice</button>
+    <span class="top-icon">♧<span class="badge-dot">3</span></span>
+    <span class="top-icon">⚙</span>
+    <div class="user-circle">HS</div>
+  </div>
+</header>
+
+<section class="content">
+  <div class="page-heading">
+    <div><h1>Create Invoice</h1><div class="sub">Create and customize a professional invoice.</div></div>
+    <a class="invoice-link" href="#" onclick="toast('Invoice list opened');return false;">▤ &nbsp;Invoice Lists</a>
+  </div>
+
+  <div class="workspace">
+    <div class="form-column">
+      <div class="promo card">
+        <div class="promo-copy"><h2>Simple. Professional. Fast.</h2><p>100% digital &nbsp;✓&nbsp;&nbsp; Easy to manage &nbsp;✓</p></div>
+        <div class="promo-art">🧑‍💼</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>▧ &nbsp; Invoice Details</h2><span class="info">ⓘ</span></div>
+        <div class="grid2">
+          <div class="field"><label>Invoice Number <span class="req">*</span></label><input id="invoiceNo" value="INV-001"></div>
+          <div class="field"><label>Payment Status</label><select id="status"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option></select></div>
+          <div class="field"><label>Invoice Date <span class="req">*</span></label><input id="invoiceDate" type="date"></div>
+          <div class="field"><label>Due Date</label><input id="dueDate" type="date"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>▧ &nbsp; Your Business</h2><span class="info">ⓘ</span></div>
+        <div class="field">
+          <label>Business Logo</label>
+          <label class="logo-drop" id="logoDrop" for="logoInput" tabindex="0">
+            <img id="logoPreview" class="logo-preview" alt="Uploaded business logo preview">
+            <span class="upload-icon">⇧</span>
+            <p id="logoPrompt">Drop your image here, or <b>browse</b></p>
+            <small>Supports JPG, PNG, SVG · Max 2MB</small>
+            <div id="logoFileName" class="logo-file-name"></div>
+          </label>
+          <input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Business Name <span class="req">*</span></label><input id="businessName" value="Nova Digital Solutions"></div>
+          <div class="field"><label>Email</label><input id="businessEmail" value="hello@novadigital.in"></div>
+          <div class="field"><label>Phone</label><input id="businessPhone" value="+91 98765 43210"></div>
+          <div class="field"><label>GSTIN</label><input id="businessGST" value="08ABCDE1234F1Z5"></div>
+        </div>
+        <div class="field"><label>Address</label><input id="businessAddress" value="12 Tech Park, Jaipur, Rajasthan"></div>
+        <div class="grid3">
+          <div class="field"><label>City</label><input id="businessCity" value="Jaipur"></div>
+          <div class="field"><label>State</label><input id="businessState" value="Rajasthan"></div>
+          <div class="field"><label>Pincode</label><input id="businessPin" value="302001"></div>
+        </div>
+        <label class="checkbox"><input type="checkbox" checked> Save these details for future invoices</label>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>♙ &nbsp; Bill To</h2><span class="info">ⓘ</span></div>
+        <div class="client-row">
+          <div class="field"><label>Select Existing Customer</label>
+            <select id="customerSelect">
+              <option value="">Select a customer...</option>
+              <option value="abc">ABC Technologies Pvt. Ltd.</option>
+              <option value="rahul">Rahul Traders</option>
+              <option value="zen">Zen Solutions</option>
+            </select>
+          </div>
+          <button class="primary-btn" onclick="clearCustomer()">＋ Add New Customer</button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Customer Name <span class="req">*</span></label><input id="customerName" value="ABC Technologies"></div>
+          <div class="field"><label>Company Name</label><input id="customerCompany" value="ABC Technologies Pvt. Ltd."></div>
+          <div class="field"><label>Email</label><input id="customerEmail" value="accounts@abctech.in"></div>
+          <div class="field"><label>Phone</label><input id="customerPhone" value="+91 98760 12345"></div>
+          <div class="field"><label>GSTIN</label><input id="customerGST" value="08AAACA1234A1Z2"></div>
+          <div class="field"><label>Address</label><input id="customerAddress" value="45 MI Road, Jaipur"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>City</label><input id="customerCity" value="Jaipur"></div>
+          <div class="field"><label>State</label><input id="customerState" value="Rajasthan"></div>
+          <div class="field"><label>Pincode</label><input id="customerPin" value="302001"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>▤ &nbsp; Products / Services</h2><span class="info">ⓘ</span></div>
+        <div class="items-wrap">
+          <table class="items-table">
+            <thead><tr><th>Item / Description</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Total</th><th></th></tr></thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <button class="add-item" onclick="addItem()">＋ Add Item</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>₹ &nbsp; Tax & Payment</h2><span class="info">ⓘ</span></div>
+        <div class="grid3">
+          <div class="field"><label>Overall Discount (₹)</label><input id="overallDiscount" type="number" min="0" value="0"></div>
+          <div class="field"><label>GST / Tax (%)</label><input id="taxRate" type="number" min="0" value="18"></div>
+          <div class="field"><label>Tax Type</label><select id="taxType"><option>CGST + SGST</option><option>IGST</option><option>No Tax</option></select></div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-row"><span>Subtotal</span><strong id="formSubtotal">₹0</strong></div>
+          <div class="summary-row"><span>Discount</span><strong id="formDiscount">- ₹0</strong></div>
+          <div class="summary-row"><span>Tax</span><strong id="formTax">₹0</strong></div>
+          <div class="summary-row total-row"><span>Grand Total</span><strong id="formGrand">₹0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>✎ &nbsp; Notes & Terms</h2></div>
+        <div class="field"><label>Notes</label><textarea id="notes">Thank you for your business!</textarea></div>
+        <div class="field"><label>Terms & Conditions</label><textarea id="terms">Payment is due by the invoice due date. Please retain this invoice for your records.</textarea></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" onclick="resetForm()">Cancel</button>
+        <button class="btn-primary-outline" onclick="saveDraft()">Save Draft</button>
+        <button class="primary-btn" onclick="generateInvoice()">Save & Generate Invoice</button>
+      </div>
+    </div>
+
+    <div class="preview-column">
+      <div class="preview-shell">
+        <div class="preview-head"><h2>Preview</h2><div class="preview-tools"><button title="Download PDF" onclick="downloadPDF()">PDF</button><button title="Print" onclick="window.print()">▣</button></div></div>
+        <div class="preview-paper" id="invoicePreview">
+          <div class="inv-top">
+            <div>
+              <div class="company-brand">
+                <img id="pBusinessLogo" class="invoice-logo" alt="Business logo">
+                <span class="brand-lightning" id="defaultBrandMark">ϟ</span>
+                <div><h3 id="pBusinessName">Nova Digital Solutions</h3></div>
+              </div>
+              <div class="company-address"><span id="pBusinessAddress">12 Tech Park, Jaipur, Rajasthan</span><br><span id="pBusinessEmail">hello@novadigital.in</span> · <span id="pBusinessPhone">+91 98765 43210</span><br>GSTIN: <span id="pBusinessGST">08ABCDE1234F1Z5</span></div>
+            </div>
+            <div class="invoice-label"><h1>INVOICE</h1><div class="invoice-meta"><b>Invoice No:</b> <span id="pInvoiceNo">INV-001</span><br><b>Invoice Date:</b> <span id="pInvoiceDate">—</span><br><b>Due Date:</b> <span id="pDueDate">—</span><br><b>Status:</b> <span id="pStatus" class="status paid">Paid</span></div></div>
+          </div>
+
+          <div class="bill-row">
+            <div class="bill-to"><h4>Bill To</h4><p><b id="pCustomerName">ABC Technologies</b></p><p id="pCustomerCompany">ABC Technologies Pvt. Ltd.</p><p id="pCustomerAddress">45 MI Road, Jaipur</p><p><span id="pCustomerCity">Jaipur</span>, <span id="pCustomerState">Rajasthan</span> - <span id="pCustomerPin">302001</span></p><p id="pCustomerEmail">accounts@abctech.in</p><p>GSTIN: <span id="pCustomerGST">08AAACA1234A1Z2</span></p></div>
+            <div class="amount-card"><small>Total Amount</small><strong id="pGrand">₹0</strong></div>
+          </div>
+
+          <table class="preview-table">
+            <thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Total</th></tr></thead>
+            <tbody id="previewItems"></tbody>
+          </table>
+          <div class="preview-summary">
+            <div><span>Subtotal</span><b id="pSubtotal">₹0</b></div>
+            <div><span>Discount</span><b id="pDiscount">₹0</b></div>
+            <div><span>Tax</span><b id="pTax">₹0</b></div>
+            <div class="grand"><span>Grand Total</span><b id="pGrand2">₹0</b></div>
+          </div>
+          <div class="notes"><strong>Note</strong><span id="pNotes">Thank you for your business!</span></div>
+          <div class="notes" style="border-top:0;padding-top:7px;margin-top:4px"><strong>Terms & Conditions</strong><span id="pTerms">Payment is due by the invoice due date. Please retain this invoice for your records.</span></div>
+          <div class="preview-footer">Thank you for your business!</div>
+        </div>
+        <div class="preview-actions">
+          <button class="btn-secondary" onclick="window.print()">Print Invoice</button>
+          <button class="primary-btn" onclick="downloadPDF()">Download PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
+
+function dateInputValue(d=new Date()){const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)}
+function prettyDate(v){if(!v)return '—';return new Date(v+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+
+$('invoiceDate').value=dateInputValue();
+let due=new Date();due.setDate(due.getDate()+14);$('dueDate').value=dateInputValue(due);
+
+const customers={
+ abc:{name:'ABC Technologies',company:'ABC Technologies Pvt. Ltd.',email:'accounts@abctech.in',phone:'+91 98760 12345',gst:'08AAACA1234A1Z2',address:'45 MI Road, Jaipur',city:'Jaipur',state:'Rajasthan',pin:'302001'},
+ rahul:{name:'Rahul Sharma',company:'Rahul Traders',email:'rahul@traders.in',phone:'+91 98290 12345',gst:'08BBBBB1234B1Z1',address:'22 Station Road',city:'Kota',state:'Rajasthan',pin:'324001'},
+ zen:{name:'Zen Solutions',company:'Zen Solutions Pvt. Ltd.',email:'hello@zensolutions.in',phone:'+91 98123 45678',gst:'08CCCCC1234C1Z9',address:'78 Vaishali Nagar',city:'Jaipur',state:'Rajasthan',pin:'302021'}
+};
+
+$('customerSelect').addEventListener('change',e=>{
+ const c=customers[e.target.value]; if(!c)return;
+ $('customerName').value=c.name;$('customerCompany').value=c.company;$('customerEmail').value=c.email;$('customerPhone').value=c.phone;$('customerGST').value=c.gst;$('customerAddress').value=c.address;$('customerCity').value=c.city;$('customerState').value=c.state;$('customerPin').value=c.pin; update();
+});
+
+function clearCustomer(){['customerName','customerCompany','customerEmail','customerPhone','customerGST','customerAddress','customerCity','customerState','customerPin'].forEach(id=>$(id).value='');$('customerSelect').value='';update();$('customerName').focus()}
+function addItem(desc='',qty=1,rate=0,discount=0){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input class="item-desc" placeholder="Product or service" value="${escapeHtml(desc)}"></td>
+ <td><input class="item-qty" type="number" min="0" step="1" value="${qty}"></td>
+ <td><input class="item-rate" type="number" min="0" step="0.01" value="${rate}"></td>
+ <td><input class="item-discount" type="number" min="0" step="0.01" value="${discount}"></td>
+ <td><input class="item-total" value="₹0" readonly></td>
+ <td><button class="remove-btn" title="Remove item">×</button></td>`;
+ $('itemsBody').appendChild(tr);
+ tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',update));
+ tr.querySelector('.remove-btn').addEventListener('click',()=>{tr.remove();update();toast('Item removed')});
+ update();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+addItem('Website Design',1,10000,500);
+addItem('Web Hosting',2,1000,0);
+
+const ids=['invoiceNo','invoiceDate','dueDate','status','businessName','businessEmail','businessPhone','businessGST','businessAddress','businessCity','businessState','businessPin','customerName','customerCompany','customerEmail','customerPhone','customerGST','customerAddress','customerCity','customerState','customerPin','overallDiscount','taxRate','taxType','notes','terms'];
+ids.forEach(id=>$(id).addEventListener('input',update));
+$('status').addEventListener('change',update);
+
+function update(){
+ let subtotal=0;
+ [...document.querySelectorAll('#itemsBody tr')].forEach((tr,i)=>{
+   const q=Math.max(0,Number(tr.querySelector('.item-qty').value)||0);
+   const r=Math.max(0,Number(tr.querySelector('.item-rate').value)||0);
+   const d=Math.max(0,Number(tr.querySelector('.item-discount').value)||0);
+   const total=Math.max(0,q*r-d);subtotal+=total;
+   tr.querySelector('.item-total').value=money(total);
+ });
+ const discount=Math.min(subtotal,Math.max(0,Number($('overallDiscount').value)||0));
+ const taxable=Math.max(0,subtotal-discount);
+ const rate=Math.max(0,Number($('taxRate').value)||0);
+ const taxType=$('taxType').value;
+ const tax=taxType==='No Tax'?0:taxable*rate/100;
+ const grand=taxable+tax;
+ $('formSubtotal').textContent=money(subtotal);$('formDiscount').textContent='- '+money(discount);$('formTax').textContent=money(tax);$('formGrand').textContent=money(grand);
+
+ const set=(id,val)=>$(id).textContent=val||'—';
+ set('pBusinessName',$('businessName').value);set('pBusinessAddress',$('businessAddress').value);set('pBusinessEmail',$('businessEmail').value);set('pBusinessPhone',$('businessPhone').value);set('pBusinessGST',$('businessGST').value);
+ set('pInvoiceNo',$('invoiceNo').value);set('pInvoiceDate',prettyDate($('invoiceDate').value));set('pDueDate',prettyDate($('dueDate').value));
+ const st=$('status').value;const ps=$('pStatus');ps.textContent=st;ps.className='status '+st.toLowerCase();
+ set('pCustomerName',$('customerName').value);set('pCustomerCompany',$('customerCompany').value);set('pCustomerAddress',$('customerAddress').value);set('pCustomerCity',$('customerCity').value);set('pCustomerState',$('customerState').value);set('pCustomerPin',$('customerPin').value);set('pCustomerEmail',$('customerEmail').value);set('pCustomerGST',$('customerGST').value);
+ set('pSubtotal',money(subtotal));set('pDiscount',money(discount));set('pTax',money(tax));set('pGrand',money(grand));set('pGrand2',money(grand));set('pNotes',$('notes').value);set('pTerms',$('terms').value);
+ const pb=$('previewItems');pb.innerHTML='';
+ const rows=[...document.querySelectorAll('#itemsBody tr')];
+ rows.forEach((tr,i)=>{
+   const desc=tr.querySelector('.item-desc').value||'Item';
+   const q=Number(tr.querySelector('.item-qty').value)||0,r=Number(tr.querySelector('.item-rate').value)||0,d=Number(tr.querySelector('.item-discount').value)||0,total=Math.max(0,q*r-d);
+   pb.insertAdjacentHTML('beforeend',`<tr><td>${i+1}</td><td>${escapeHtml(desc)}</td><td>${q}</td><td>${money(r)}</td><td>${money(d)}</td><td>${money(total)}</td></tr>`);
+ });
+ if(!rows.length)pb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:#999">No items added</td></tr>';
+}
+
+const logoInput = $('logoInput');
+const logoDrop = $('logoDrop');
+
+function handleLogoFile(file){
+  if(!file) return;
+  const allowed = ['image/png','image/jpeg','image/webp','image/svg+xml'];
+  if(!allowed.includes(file.type)){
+    toast('Please upload a PNG, JPG, WEBP or SVG image.');
+    logoInput.value='';
+    return;
+  }
+  if(file.size > 2 * 1024 * 1024){
+    toast('Logo must be smaller than 2MB.');
+    logoInput.value='';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const src = ev.target.result;
+    $('logoPreview').src = src;
+    $('logoPreview').style.display = 'block';
+    $('logoFileName').textContent = file.name;
+    $('logoFileName').style.display = 'block';
+    $('logoDrop').querySelector('#logoPrompt').innerHTML = '<b>Logo uploaded successfully</b> · Click to replace';
+
+    const previewLogo = $('pBusinessLogo');
+    previewLogo.src = src;
+    previewLogo.style.display = 'block';
+    $('defaultBrandMark').style.display = 'none';
+    update();
+    toast('Business logo uploaded successfully');
+  };
+  reader.readAsDataURL(file);
+}
+
+logoInput.addEventListener('change', e => handleLogoFile(e.target.files[0]));
+
+logoDrop.addEventListener('dragover', e => {
+  e.preventDefault();
+  logoDrop.classList.add('dragover');
+});
+logoDrop.addEventListener('dragleave', () => logoDrop.classList.remove('dragover'));
+logoDrop.addEventListener('drop', e => {
+  e.preventDefault();
+  logoDrop.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  handleLogoFile(file);
+});
+logoDrop.addEventListener('keydown', e => {
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    logoInput.click();
+  }
+});
+
+function validate(){
+ const required=[['businessName','Business name'],['customerName','Customer name'],['invoiceNo','Invoice number'],['invoiceDate','Invoice date']];
+ for(const [id,label] of required){if(!$(id).value.trim()){toast(label+' is required');$(id).focus();return false}}
+ const rows=[...document.querySelectorAll('#itemsBody tr')];if(!rows.length){toast('Add at least one invoice item');return false}
+ for(const tr of rows){if(!tr.querySelector('.item-desc').value.trim()){toast('Please enter an item description');tr.querySelector('.item-desc').focus();return false}}
+ return true;
+}
+function saveDraft(){if(!validate())return;localStorage.setItem('invoiceProDraft',JSON.stringify(collect()));toast('Invoice draft saved successfully')}
+function generateInvoice(){if(!validate())return;localStorage.setItem('invoiceProLastInvoice',JSON.stringify(collect()));toast('Invoice saved and generated successfully')}
+function collect(){return {invoiceNo:$('invoiceNo').value,date:$('invoiceDate').value,due:$('dueDate').value,status:$('status').value,customer:$('customerName').value,logo:$('pBusinessLogo').src||''}}
+function resetForm(){if(confirm('Reset the current invoice?'))location.reload()}
+function downloadPDF(){
+ if(!validate())return;
+ const el=$('invoicePreview');const opt={margin:0.25,filename:($('invoiceNo').value||'invoice')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'in',format:'a4',orientation:'portrait'}};
+ toast('Preparing PDF...');
+ html2pdf().set(opt).from(el).save().then(()=>toast('PDF downloaded successfully'));
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>t.classList.remove('show'),2600)}
+function toggleSidebar(){
+  $('sidebar').classList.toggle('open');
+  $('sidebarOverlay').style.display=$('sidebar').classList.contains('open')?'block':'none';
+}
+function closeSidebar(){
+  $('sidebar').classList.remove('open');
+  $('sidebarOverlay').style.display='none';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar()});
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar));
+
+update();
+</script>
+<script src="app-header.js"></script>
+</body>
+</html>
